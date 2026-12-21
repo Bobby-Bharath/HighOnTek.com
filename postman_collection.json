@@ -1,0 +1,1016 @@
+{
+  "info": {
+    "_postman_id": "highontek-spring-boot-suite-v1",
+    "name": "HighOnTek Spring Boot Backend API Suite",
+    "description": "Complete Postman testing collection for the HighOnTek 1-of-1 PC Hardware Negotiation Marketplace. Covers Auth, Inventory, STOMP/Sessions, Admin Desk, and Health APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "item_id",
+      "value": "itm_gpu_rtx3080_01",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "cs_gpu_rtx3080_aman",
+      "type": "string"
+    },
+    {
+      "key": "buyer_id",
+      "value": "usr_buyer_aman",
+      "type": "string"
+    },
+    {
+      "key": "admin_id",
+      "value": "usr_admin_01",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & Identity",
+      "description": "Enterprise secure authentication with BCrypt 12 rounds, JWT token issuance, Google OAuth simulation, and Phone OTP.",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.token);",
+                  "    pm.environment.set('jwt_token', jsonData.token);",
+                  "    console.log('JWT Token successfully set: ' + jsonData.token);",
+                  "}",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Contains JWT token and user profile', function () {",
+                  "    pm.expect(jsonData).to.have.property('token');",
+                  "    pm.expect(jsonData).to.have.property('user');",
+                  "    pm.expect(jsonData.user.role).to.eql('ADMIN');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@highontek.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Authenticates the Lead Admin. Automatically extracts and stores the JWT Bearer token into {{jwt_token}}."
+          }
+        },
+        {
+          "name": "Login (Buyer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.token);",
+                  "    pm.environment.set('jwt_token', jsonData.token);",
+                  "}",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"aman.sharma@gmail.com\",\n  \"password\": \"gamer123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Authenticates a verified buyer (Aman Sharma). Sets {{jwt_token}} for buyer testing."
+          }
+        },
+        {
+          "name": "Register New Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Mehta\",\n  \"email\": \"rohan.mehta@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+919876543210\",\n  \"city\": \"Bengaluru\",\n  \"role\": \"BUYER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Registers a new user account with BCrypt password hashing and returns an auth token."
+          }
+        },
+        {
+          "name": "Google Sign-In Simulation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"google.gamer@gmail.com\",\n  \"name\": \"Google Esports Gamer\",\n  \"avatar\": \"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80\",\n  \"idToken\": \"mock_google_oauth_token_991823\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/google",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "google"]
+            },
+            "description": "Simulates Google Single Sign-On (SSO). Creates or logs in the Google-verified user."
+          }
+        },
+        {
+          "name": "Phone OTP Authentication",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919811223344\",\n  \"code\": \"123456\",\n  \"name\": \"Verified Mobile Gamer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/phone",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "phone"]
+            },
+            "description": "Verifies 6-digit SMS OTP code (123456 for demo) and logs in via mobile number."
+          }
+        },
+        {
+          "name": "Forgot Password Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aman.sharma@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "forgot-password"]
+            },
+            "description": "Dispatches a cryptographic password reset token to the user's email."
+          }
+        },
+        {
+          "name": "Execute Password Reset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"rst_mock_token_for_testing\",\n  \"newPassword\": \"brandNewSecurePass123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "reset-password"]
+            },
+            "description": "Resets user password using the dispatched reset token."
+          }
+        },
+        {
+          "name": "Get Current Authenticated User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Retrieves the user identity extracted from the JWT Bearer authorization header."
+          }
+        },
+        {
+          "name": "Logout Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Invalidates authentication cookies and clears session state."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Hardware Inventory & Showroom",
+      "description": "1-of-1 Verified PC Hardware units catalog, search filters, and aggregate marketplace statistics.",
+      "item": [
+        {
+          "name": "Get All Inventory Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?category=All&status=All&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "All",
+                  "description": "Optional category filter: All, GPU, CPU, MONITOR, PSU, CHASSIS"
+                },
+                {
+                  "key": "status",
+                  "value": "All",
+                  "description": "Optional status: AVAILABLE, IN_NEGOTIATION, SOLD"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search keyword matching title, brand, or SKU"
+                }
+              ]
+            },
+            "description": "Returns list of verified 1-of-1 hardware items with pricing, diagnostics, and specs."
+          }
+        },
+        {
+          "name": "Get Item by ID or SKU",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{item_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items", "{{item_id}}"]
+            },
+            "description": "Fetches a specific 1-of-1 unit by its database ID or SKU."
+          }
+        },
+        {
+          "name": "Create New Inventory SKU",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"HOT-GPU-RTX4080-FE\",\n  \"title\": \"NVIDIA GeForce RTX 4080 Founders Edition 16GB\",\n  \"category\": \"GPU\",\n  \"brand\": \"NVIDIA\",\n  \"conditionGrade\": \"PRISTINE\",\n  \"conditionLabel\": \"Pristine [A+]\",\n  \"askingPrice\": 78999,\n  \"minPrice\": 72000,\n  \"originalMsrp\": 119900,\n  \"status\": \"AVAILABLE\",\n  \"thumbnail\": \"https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80\",\n  \"serialNumber\": \"NV-4080FE-772910\",\n  \"stressTestBadge\": \"Stress-Tested: FurMark 4K 64°C Max\",\n  \"specs\": \"{\\\"vram\\\":\\\"16GB GDDR6X\\\",\\\"boost_clock\\\":\\\"2505 MHz\\\",\\\"cuda_cores\\\":\\\"9728 CUDA\\\"}\",\n  \"inspectionReport\": \"{\\\"protocol\\\":\\\"FurMark 4K 60m loop\\\",\\\"thermals\\\":\\\"62°C Peak (Hotspot 74°C)\\\",\\\"stability\\\":\\\"Zero VRAM bit flips, stock VBIOS\\\",\\\"physical\\\":\\\"Immaculate FE finish, zero scratches\\\"}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items"]
+            },
+            "description": "Creates a new verified 1-of-1 hardware item in the database."
+          }
+        },
+        {
+          "name": "Update Inventory Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"askingPrice\": 36999,\n  \"minPrice\": 32000,\n  \"stressTestBadge\": \"Re-benchmarked: 70°C Peak under FurMark 4K\",\n  \"wearNotes\": \"Fresh high-performance thermal paste applied during maintenance inspection.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{item_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items", "{{item_id}}"]
+            },
+            "description": "Updates price, condition notes, or diagnostics for an existing item."
+          }
+        },
+        {
+          "name": "Delete Inventory Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/itm_test_delete_sku",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items", "itm_test_delete_sku"]
+            },
+            "description": "Deletes an item by ID (returns 204 No Content)."
+          }
+        },
+        {
+          "name": "Get Marketplace Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stats"]
+            },
+            "description": "Returns counts of total items, available items, active negotiations, staged inventory, and total sales volume."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Negotiation & Live Chat Sessions",
+      "description": "Chat-to-Buy engine: channel creation, real-time message stream, structured counter-offers, and manual UPI escrow settlement.",
+      "item": [
+        {
+          "name": "List User Sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions?userId={{buyer_id}}&role=BUYER",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions"],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{buyer_id}}"
+                },
+                {
+                  "key": "role",
+                  "value": "BUYER"
+                }
+              ]
+            },
+            "description": "Lists negotiation channels for a buyer or admin."
+          }
+        },
+        {
+          "name": "Get Session Details & Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}"]
+            },
+            "description": "Retrieves complete negotiation transcript, current offer status, agreed price, and shipping details."
+          }
+        },
+        {
+          "name": "Create or Resume Negotiation Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set('session_id', jsonData.id);",
+                  "    pm.environment.set('session_id', jsonData.id);",
+                  "    console.log('Session ID set: ' + jsonData.id);",
+                  "}",
+                  "pm.test('Returns active session', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{item_id}}\",\n  \"buyerId\": \"{{buyer_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions"]
+            },
+            "description": "Opens a 1-of-1 negotiation channel between buyer and admin for a hardware item."
+          }
+        },
+        {
+          "name": "Send Chat Message in Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderId\": \"{{buyer_id}}\",\n  \"senderRole\": \"BUYER\",\n  \"senderName\": \"Aman Sharma\",\n  \"content\": \"Hi, what were the peak hotspot thermals during the 60-minute FurMark stress loop?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "messages"]
+            },
+            "description": "Posts a text or image message into the channel and broadcasts to STOMP WebSocket."
+          }
+        },
+        {
+          "name": "Submit Structured Counter-Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderId\": \"{{buyer_id}}\",\n  \"senderRole\": \"BUYER\",\n  \"senderName\": \"Aman Sharma\",\n  \"amount\": 35500,\n  \"messageText\": \"I can offer ₹35,500 and settle immediately via UPI transfer.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/offer",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "offer"]
+            },
+            "description": "Proposes a formal counter-offer in INR (₹). Triggers real-time offer badges."
+          }
+        },
+        {
+          "name": "Accept Proposed Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderId\": \"{{admin_id}}\",\n  \"senderRole\": \"ADMIN\",\n  \"senderName\": \"HighOnTek HQ (Vikram)\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/accept-offer",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "accept-offer"]
+            },
+            "description": "Accepts the active counter-offer and locks in the agreed price."
+          }
+        },
+        {
+          "name": "Decline Proposed Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderId\": \"{{admin_id}}\",\n  \"senderRole\": \"ADMIN\",\n  \"senderName\": \"HighOnTek HQ (Vikram)\",\n  \"reason\": \"Offer is below our verified lab floor margin. Propose closer to ₹36,500.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/decline-offer",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "decline-offer"]
+            },
+            "description": "Declines the proposed counter-offer with reason notes."
+          }
+        },
+        {
+          "name": "Request UPI Payment & QR Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderId\": \"{{admin_id}}\",\n  \"senderName\": \"HighOnTek HQ (Vikram)\",\n  \"upiId\": \"highontek.store@okhdfcbank\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/request-upi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "request-upi"]
+            },
+            "description": "Admin generates UPI payment intent QR code and details for the buyer."
+          }
+        },
+        {
+          "name": "Submit Payment Proof & Shipping Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderId\": \"{{buyer_id}}\",\n  \"senderRole\": \"BUYER\",\n  \"senderName\": \"Aman Sharma\",\n  \"utr\": \"431289004521\",\n  \"screenshotUrl\": \"https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=400&q=80\",\n  \"shippingAddress\": \"Flat 402, Apex Cyber Heights, 100ft Road, Indiranagar, Bengaluru - 560038\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/submit-payment",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "submit-payment"]
+            },
+            "description": "Buyer submits 12-digit bank UTR and shipping address for admin escrow verification."
+          }
+        },
+        {
+          "name": "Verify Payment & Finalize Sale (Optimistic Locking)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"BD-EXP-8891240-IN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{session_id}}/verify-payment",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sessions", "{{session_id}}", "verify-payment"]
+            },
+            "description": "Admin confirms UTR transfer. Locks SKU as SOLD using JPA optimistic locking (@Version), assigns BlueDart tracking, and automatically locks out all other competing buyer sessions with concurrency warnings."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin Operations Desk",
+      "description": "Backend management: The Workbench (Staging), The Showroom (Live Sales), The Ledger (Completed Orders), and Platform Configuration.",
+      "item": [
+        {
+          "name": "Workbench: Get Staging Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staging",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staging"]
+            },
+            "description": "Lists inventory items in DRAFT or STAGED status."
+          }
+        },
+        {
+          "name": "Workbench: Create Staged Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"HOT-STG-DDR5-64G\",\n  \"title\": \"G.Skill Trident Z5 RGB 64GB (2x32GB) DDR5-6000 CL30\",\n  \"category\": \"MEMORY\",\n  \"brand\": \"G.Skill\",\n  \"conditionGrade\": \"PRISTINE\",\n  \"conditionLabel\": \"Pristine [A+]\",\n  \"askingPrice\": 18999,\n  \"minPrice\": 16500,\n  \"originalMsrp\": 24990,\n  \"status\": \"STAGED\",\n  \"serialNumber\": \"GSK-TZ5-64G-9921\",\n  \"stressTestBadge\": \"MemTest86 4-Pass Zero Errors Certified\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staging",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staging"]
+            },
+            "description": "Creates a draft/staged hardware entry on the admin workbench."
+          }
+        },
+        {
+          "name": "Workbench: Publish Item to Showroom",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staging/{{item_id}}/publish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staging", "{{item_id}}", "publish"]
+            },
+            "description": "Transitions an item from STAGED to AVAILABLE in the public showroom."
+          }
+        },
+        {
+          "name": "Workbench: Unpublish Item to Staging",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/items/{{item_id}}/unpublish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "items", "{{item_id}}", "unpublish"]
+            },
+            "description": "Withdraws an item from the public showroom back into STAGED mode."
+          }
+        },
+        {
+          "name": "Showroom: Toggle Sale Pending",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPending\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/items/{{item_id}}/toggle-pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "items", "{{item_id}}", "toggle-pending"]
+            },
+            "description": "Toggles an item between AVAILABLE and SALE_PENDING."
+          }
+        },
+        {
+          "name": "Showroom: Quick Edit Price & Margin Floor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"askingPrice\": 37999,\n  \"minPrice\": 33000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/items/{{item_id}}/price",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "items", "{{item_id}}", "price"]
+            },
+            "description": "Quickly adjusts public asking price and private internal floor price."
+          }
+        },
+        {
+          "name": "Showroom: Get Live Sales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/live-sales",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "live-sales"]
+            },
+            "description": "Lists all items actively on sale in the showroom."
+          }
+        },
+        {
+          "name": "Ledger: Get Completed Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "orders"]
+            },
+            "description": "Retrieves the historical ledger of all settled orders with UTR, buyer info, and tracking."
+          }
+        },
+        {
+          "name": "Ledger: Update BlueDart Courier Tracking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"BD-EXP-9921820-IN\",\n  \"carrier\": \"BlueDart Apex Air Cargo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders/{{session_id}}/tracking",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "orders", "{{session_id}}", "tracking"]
+            },
+            "description": "Updates courier consignment tracking number and carrier."
+          }
+        },
+        {
+          "name": "CRM: Get Grouped Buyer Negotiations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/negotiations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "negotiations"]
+            },
+            "description": "Feeds the Admin CRM desk with buyers grouped by active negotiation channels, pending offers, and unread counts."
+          }
+        },
+        {
+          "name": "Platform Settings: Get Configuration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "settings"]
+            },
+            "description": "Reads global escrow settings (UPI ID, QR code, announcements, moderation)."
+          }
+        },
+        {
+          "name": "Platform Settings: Update Configuration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upi_id\": \"highontek.store@okhdfcbank\",\n  \"banner_announcement\": \"Same-day insured BlueDart dispatch on all orders settled before 4:00 PM IST.\",\n  \"banner_enabled\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "settings"]
+            },
+            "description": "Updates marketplace UPI credentials and announcement ticker."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. System Utilities & Health",
+      "description": "Service health probes, user discovery, and demo database reset triggers.",
+      "item": [
+        {
+          "name": "Service Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Verifies Spring Boot 3.3.4 service status, framework details, and system clock."
+          }
+        },
+        {
+          "name": "List All Registered Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Lists all seeded and registered user accounts."
+          }
+        },
+        {
+          "name": "Get User Profile by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{buyer_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{buyer_id}}"]
+            },
+            "description": "Retrieves public profile details for a specific user ID."
+          }
+        },
+        {
+          "name": "Reset & Re-Seed Demo Database",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reset-demo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reset-demo"]
+            },
+            "description": "Cleans the database and reseeds fresh demo inventory, users, and negotiation threads."
+          }
+        }
+      ]
+    }
+  ]
+}

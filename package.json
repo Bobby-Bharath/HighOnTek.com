@@ -1,0 +1,31 @@
+{
+  "name": "highontek.com",
+  "version": "2.0.0",
+  "description": "HighOnTek - Verified PC Hardware & Peripheral Exchange (Spring Boot 3 + React)",
+  "type": "module",
+  "scripts": {
+    "backend": "cd backend && .\\mvnw.cmd spring-boot:run",
+    "backend:test": "cd backend && .\\mvnw.cmd test",
+    "client": "npm --prefix client run dev",
+    "client:build": "npm --prefix client run build",
+    "dev": "concurrently -n \"SPRING_BOOT,VITE_CLIENT\" -c \"green,cyan\" \"cd backend && .\\mvnw.cmd spring-boot:run\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build && cd backend && .\\mvnw.cmd package -DskipTests",
+    "clean": "cd backend && .\\mvnw.cmd clean"
+  },
+  "keywords": [
+    "gaming",
+    "pc-hardware",
+    "gpus",
+    "cpus",
+    "marketplace",
+    "chat-to-buy",
+    "spring-boot",
+    "stomp",
+    "negotiation"
+  ],
+  "author": "HighOnTek Engineering",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
